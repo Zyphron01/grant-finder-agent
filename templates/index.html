@@ -15,11 +15,22 @@
 <body>
   <div class="page-shell">
     <header class="hero">
-      <div class="hero-badge">Agentic RAG • Indian Startup Grant Intelligence</div>
+      <div class="hero-top-pills">
+        <div class="hero-badge">Agentic RAG • Indian Startup Grant Intelligence</div>
+        <div
+          id="modeStatusPill"
+          class="mode-pill {{ 'mode-demo' if initial_demo_mode else 'mode-live' }}"
+        >
+          <span class="mode-dot"></span>
+          <span id="modeStatusText">
+            {{ 'Demo Mode (Offline)' if initial_demo_mode else 'Live IBM Granite 4.0' }}
+          </span>
+        </div>
+      </div>
       <h1>BharatGrant AI — Startup Funding &amp; Proposal Agent</h1>
       <p class="hero-subtitle">
-        Describe your venture or upload your pitch deck PDF to extract eligibility signals,
-        compare 12+ Indian government schemes, and iteratively draft submission-ready proposals.
+        Describe your venture or upload your pitch deck PDF to evaluate grant readiness,
+        simulate eligibility unlocks, and draft verified, submission-ready proposals.
       </p>
     </header>
 
@@ -127,7 +138,7 @@
             </div>
             <h3>Profile Extraction</h3>
             <p id="descStep1" class="trace-desc">
-              Extracting stage, sector, DPIIT status, state, and funding target via Granite.
+              Extracting stage, sector, DPIIT status, state, and funding target.
             </p>
           </div>
 
@@ -138,7 +149,7 @@
             </div>
             <h3>RAG Scheme Filtering</h3>
             <p id="descStep2" class="trace-desc">
-              Scoring 12 verified Indian government schemes on eligibility &amp; prerequisites.
+              Scoring 12 verified Indian government schemes on eligibility &amp; readiness.
             </p>
           </div>
 
@@ -147,14 +158,58 @@
               <span class="step-num">Step 3</span>
               <span class="step-status" id="statusStep3">Pending</span>
             </div>
-            <h3>Granite Proposal Synthesis</h3>
+            <h3>Proposal &amp; Citation Gate</h3>
             <p id="descStep3" class="trace-desc">
-              Drafting grounded 150-word pitch, milestone budget, and document checklist.
+              Drafting grounded pitch, milestone budget, and auditing scheme citations.
             </p>
           </div>
         </div>
 
         <div id="profileChips" class="profile-chips hidden"></div>
+      </section>
+
+      <!-- Grant Readiness Scorecard & What-If Unlock Radar -->
+      <section id="intelligenceRow" class="intelligence-grid hidden">
+        <div class="card readiness-card">
+          <div class="section-heading">
+            <h2>Grant Readiness Scorecard</h2>
+            <span id="readinessGradeBadge" class="grade-badge">Grade -</span>
+          </div>
+          <div class="readiness-body">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="gauge-track" cx="60" cy="60" r="50" />
+                <circle
+                  id="gaugeProgress"
+                  class="gauge-fill"
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  stroke-dasharray="314.16"
+                  stroke-dashoffset="314.16"
+                />
+              </svg>
+              <div class="gauge-center">
+                <span id="readinessScoreNum" class="gauge-score">0</span>
+                <span class="gauge-max">/100</span>
+              </div>
+            </div>
+            <div id="factorBars" class="factor-bars"></div>
+          </div>
+          <div class="next-action-box">
+            <strong>Highest-Leverage Next Action:</strong>
+            <span id="nextBestActionText"></span>
+          </div>
+        </div>
+
+        <div class="card radar-card">
+          <div class="section-heading">
+            <h2>What-If Unlock Radar</h2>
+            <span class="muted">Simulate counterfactual upgrades</span>
+          </div>
+          <div id="whatIfPills" class="whatif-pills"></div>
+          <div id="whatIfPreview" class="whatif-preview hidden"></div>
+        </div>
       </section>
 
       <!-- Side-by-Side Scheme Comparison Matrix -->
@@ -207,6 +262,15 @@
               </div>
             </div>
 
+            <!-- Citation Gate Banner -->
+            <div id="citationBanner" class="citation-banner hidden">
+              <div class="citation-top">
+                <span id="citationStatusBadge" class="citation-badge"></span>
+                <span id="citationConfidenceText" class="citation-confidence"></span>
+              </div>
+              <ul id="citationClaimsList" class="citation-list"></ul>
+            </div>
+
             <!-- Interactive Refinement Bar -->
             <div class="refine-bar">
               <div class="refine-title">Refine Proposal with Granite Agent</div>
@@ -247,9 +311,22 @@
 
             <div id="proposalLoading" class="proposal-loading hidden">
               <span class="btn-spinner dark-spinner" aria-hidden="true"></span>
-              <span>Synthesizing tailored proposal with Granite...</span>
+              <span>Synthesizing &amp; auditing proposal...</span>
             </div>
             <div id="proposalContent" class="proposal-body"></div>
+
+            <!-- Verifiable Decision Receipt Footer -->
+            <div id="receiptFooter" class="receipt-footer hidden">
+              <div class="receipt-title">Verifiable Decision Receipt (SHA-256)</div>
+              <div class="receipt-grid">
+                <div><span class="receipt-label">Receipt ID:</span> <code id="receiptIdVal"></code></div>
+                <div><span class="receipt-label">UTC Timestamp:</span> <code id="receiptTimeVal"></code></div>
+                <div><span class="receipt-label">Model ID:</span> <code id="receiptModelVal"></code></div>
+                <div class="receipt-hash-row">
+                  <span class="receipt-label">SHA-256:</span> <code id="receiptHashVal"></code>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -267,6 +344,9 @@
     const selectedFileName = document.getElementById("selectedFileName");
     const clearPdfBtn = document.getElementById("clearPdfBtn");
 
+    const modeStatusPill = document.getElementById("modeStatusPill");
+    const modeStatusText = document.getElementById("modeStatusText");
+
     const submitBtn = document.getElementById("submitBtn");
     const btnText = submitBtn.querySelector(".btn-text");
     const btnSpinner = submitBtn.querySelector(".btn-spinner");
@@ -274,6 +354,15 @@
 
     const traceSection = document.getElementById("traceSection");
     const profileChips = document.getElementById("profileChips");
+    const intelligenceRow = document.getElementById("intelligenceRow");
+    const gaugeProgress = document.getElementById("gaugeProgress");
+    const readinessScoreNum = document.getElementById("readinessScoreNum");
+    const readinessGradeBadge = document.getElementById("readinessGradeBadge");
+    const factorBars = document.getElementById("factorBars");
+    const nextBestActionText = document.getElementById("nextBestActionText");
+    const whatIfPills = document.getElementById("whatIfPills");
+    const whatIfPreview = document.getElementById("whatIfPreview");
+
     const comparisonSection = document.getElementById("comparisonSection");
     const comparisonBody = document.getElementById("comparisonBody");
     const resultsSection = document.getElementById("resultsSection");
@@ -281,6 +370,17 @@
     const proposalContent = document.getElementById("proposalContent");
     const proposalLoading = document.getElementById("proposalLoading");
     const proposalSchemeSubtitle = document.getElementById("proposalSchemeSubtitle");
+    const citationBanner = document.getElementById("citationBanner");
+    const citationStatusBadge = document.getElementById("citationStatusBadge");
+    const citationConfidenceText = document.getElementById("citationConfidenceText");
+    const citationClaimsList = document.getElementById("citationClaimsList");
+
+    const receiptFooter = document.getElementById("receiptFooter");
+    const receiptIdVal = document.getElementById("receiptIdVal");
+    const receiptTimeVal = document.getElementById("receiptTimeVal");
+    const receiptModelVal = document.getElementById("receiptModelVal");
+    const receiptHashVal = document.getElementById("receiptHashVal");
+
     const copyProposalBtn = document.getElementById("copyProposalBtn");
     const downloadProposalBtn = document.getElementById("downloadProposalBtn");
     const customRefineInput = document.getElementById("customRefineInput");
@@ -291,10 +391,10 @@
     let currentSchemeId = "";
     let currentSchemeName = "";
     let currentDescription = "";
+    let currentReceipt = null;
     let traceTimer1 = null;
     let traceTimer2 = null;
 
-    // Sample scenario pills
     document.querySelectorAll(".pill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         descInput.value = btn.dataset.desc || "";
@@ -303,7 +403,14 @@
       });
     });
 
-    // PDF Dropzone handlers
+    function updateModePill(mode) {
+      if (!mode) return;
+      const isDemo = mode === "demo";
+      modeStatusPill.classList.toggle("mode-demo", isDemo);
+      modeStatusPill.classList.toggle("mode-live", !isDemo);
+      modeStatusText.textContent = isDemo ? "Demo Mode (Offline)" : "Live IBM Granite 4.0";
+    }
+
     function updatePdfDisplay(file) {
       if (file) {
         selectedFileName.textContent = `Attached: ${file.name} (${Math.round(file.size / 1024)} KB)`;
@@ -368,22 +475,23 @@
       traceSection.classList.remove("hidden");
       profileChips.classList.add("hidden");
       profileChips.innerHTML = "";
+      intelligenceRow.classList.add("hidden");
       comparisonSection.classList.add("hidden");
       resultsSection.classList.add("hidden");
 
-      setStepState(1, "is-running", "Running...", "Extracting structured startup profile via IBM Granite...");
+      setStepState(1, "is-running", "Running...", "Extracting structured startup profile...");
       setStepState(2, "", "Queued", "Waiting for extracted founder profile...");
       setStepState(3, "", "Queued", "Waiting for #1 matched scheme...");
 
       traceTimer1 = setTimeout(() => {
         setStepState(1, "is-done", "Completed", "Founder profile extracted.");
-        setStepState(2, "is-running", "Running...", "Scoring 12 Indian government schemes...");
-      }, 1200);
+        setStepState(2, "is-running", "Running...", "Scoring schemes & readiness...");
+      }, 900);
 
       traceTimer2 = setTimeout(() => {
         setStepState(2, "is-done", "Completed", "Top 4 schemes ranked.");
-        setStepState(3, "is-running", "Running...", "Synthesizing grounded proposal & budget plan...");
-      }, 2200);
+        setStepState(3, "is-running", "Running...", "Synthesizing grounded proposal...");
+      }, 1700);
     }
 
     function escapeHtml(str) {
@@ -450,6 +558,127 @@
         )
         .join("");
       profileChips.classList.remove("hidden");
+    }
+
+    function renderReadinessScorecard(rating) {
+      if (!rating) return;
+      const score = Number(rating.score || 0);
+      const circumference = 314.16;
+      const offset = circumference - (score / 100) * circumference;
+      gaugeProgress.style.strokeDashoffset = offset.toFixed(2);
+      readinessScoreNum.textContent = score;
+      readinessGradeBadge.textContent = `Grade ${rating.grade || "-"}`;
+      readinessGradeBadge.className = `grade-badge grade-${(rating.grade || "C").toLowerCase()}`;
+      nextBestActionText.textContent = rating.next_best_action || "";
+
+      const factorLabels = [
+        ["stage_alignment", "Stage Alignment"],
+        ["compliance_dpiit", "DPIIT Compliance"],
+        ["evidence_pdf_provided", "PDF Evidence"],
+        ["funding_fit", "Funding Cap Fit"],
+        ["scheme_coverage", "Scheme Coverage"],
+      ];
+      const factors = rating.factors || {};
+      factorBars.innerHTML = factorLabels
+        .map(([key, label]) => {
+          const val = Number(factors[key] || 0);
+          return `
+            <div class="factor-row">
+              <div class="factor-meta">
+                <span>${escapeHtml(label)}</span>
+                <span>${val}%</span>
+              </div>
+              <div class="factor-track">
+                <div class="factor-fill" style="width: ${val}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderWhatIfRadar(unlocks) {
+      if (!unlocks || !unlocks.length) return;
+      whatIfPreview.classList.add("hidden");
+      whatIfPreview.innerHTML = "";
+
+      whatIfPills.innerHTML = unlocks
+        .map(
+          (item, idx) => `
+          <button
+            type="button"
+            class="whatif-pill ${item.newly_unlocked_count > 0 ? "has-unlocks" : ""}"
+            data-idx="${idx}"
+          >
+            <span class="whatif-pill-tag">Simulate Unlock</span>
+            <span class="whatif-pill-text">${escapeHtml(item.summary)}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      whatIfPills.querySelectorAll(".whatif-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wasActive = btn.classList.contains("active");
+          whatIfPills.querySelectorAll(".whatif-pill").forEach((b) => b.classList.remove("active"));
+          if (wasActive) {
+            whatIfPreview.classList.add("hidden");
+            return;
+          }
+          btn.classList.add("active");
+          const item = unlocks[Number(btn.dataset.idx)];
+          if (!item.unlocked_schemes || !item.unlocked_schemes.length) {
+            whatIfPreview.innerHTML = `<p class="muted">No additional schemes unlocked under this upgrade.</p>`;
+          } else {
+            whatIfPreview.innerHTML = `
+              <div class="whatif-preview-title">
+                Newly Unlocked Schemes (${item.newly_unlocked_count} • +${escapeHtml(item.additional_funding_formatted)})
+              </div>
+              <ul class="whatif-list">
+                ${item.unlocked_schemes
+                  .map(
+                    (s) =>
+                      `<li><strong>${escapeHtml(s.scheme_id)}</strong> — ${escapeHtml(s.scheme_name)} <span class="whatif-cap">(${escapeHtml(s.max_grant_formatted)})</span></li>`
+                  )
+                  .join("")}
+              </ul>
+            `;
+          }
+          whatIfPreview.classList.remove("hidden");
+        });
+      });
+    }
+
+    function renderCitationGate(gate) {
+      if (!gate) {
+        citationBanner.classList.add("hidden");
+        return;
+      }
+      const verified = gate.status === "Grounded & Verified";
+      citationBanner.classList.toggle("citation-ok", verified);
+      citationBanner.classList.toggle("citation-warn", !verified);
+      citationStatusBadge.textContent = gate.status;
+      citationConfidenceText.textContent = `${gate.grounded_confidence}% Grounded Confidence`;
+
+      const items = [
+        ...(gate.flagged_claims || []).map((c) => `<li class="claim-flag">Flagged: ${escapeHtml(c)}</li>`),
+        ...(gate.verified_claims || []).map((c) => `<li class="claim-ok">Verified: ${escapeHtml(c)}</li>`),
+      ];
+      citationClaimsList.innerHTML = items.join("");
+      citationBanner.classList.remove("hidden");
+    }
+
+    function renderDecisionReceipt(receipt) {
+      if (!receipt) {
+        receiptFooter.classList.add("hidden");
+        return;
+      }
+      currentReceipt = receipt;
+      receiptIdVal.textContent = receipt.receipt_id || "";
+      receiptTimeVal.textContent = receipt.timestamp_utc || "";
+      receiptModelVal.textContent = receipt.model_id || "";
+      receiptHashVal.textContent = receipt.sha256_checksum || "";
+      receiptFooter.classList.remove("hidden");
     }
 
     function renderComparisonMatrix(rows) {
@@ -573,12 +802,15 @@
           throw new Error(data.error || "Failed to generate scheme proposal.");
         }
 
+        updateModePill(data.execution_mode);
         currentSchemeId = data.scheme_id;
         currentSchemeName = data.scheme_name;
         rawProposalMarkdown = data.proposal_draft || "";
         const refineTag = refinement ? " (Refined)" : "";
         proposalSchemeSubtitle.textContent = `Grounded on: ${currentSchemeName}${refineTag}`;
         proposalContent.innerHTML = renderSimpleMarkdown(rawProposalMarkdown);
+        renderCitationGate(data.citation_gate);
+        renderDecisionReceipt(data.decision_receipt);
       } catch (err) {
         errorBanner.textContent = err.message;
         errorBanner.classList.remove("hidden");
@@ -636,6 +868,8 @@
           throw new Error(data.error || "Failed to analyze startup.");
         }
 
+        updateModePill(data.execution_mode);
+
         (data.agent_trace || []).forEach((stepInfo) => {
           setStepState(
             stepInfo.step,
@@ -651,12 +885,18 @@
         currentSchemeName = data.top_scheme_name || "";
 
         renderProfileChips(currentProfile);
+        renderReadinessScorecard(data.readiness_rating);
+        renderWhatIfRadar(data.what_if_unlocks || []);
+        intelligenceRow.classList.remove("hidden");
+
         renderComparisonMatrix(data.comparison_matrix || []);
         renderGrantCards(data.top_schemes || []);
 
         rawProposalMarkdown = data.proposal_draft || "";
         proposalSchemeSubtitle.textContent = `Grounded on #1 Match: ${currentSchemeName}`;
         proposalContent.innerHTML = renderSimpleMarkdown(rawProposalMarkdown);
+        renderCitationGate(data.citation_gate);
+        renderDecisionReceipt(data.decision_receipt);
 
         resultsSection.classList.remove("hidden");
       } catch (err) {
@@ -674,7 +914,6 @@
       }
     });
 
-    // Refinement quick chips + custom input
     document.querySelectorAll(".refine-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         const instruction = chip.dataset.refine || "";
@@ -704,8 +943,13 @@
 
     downloadProposalBtn.addEventListener("click", () => {
       if (!rawProposalMarkdown) return;
+      const receiptBlock = currentReceipt
+        ? `\n\n---\n\n### Verifiable Decision Receipt\n- **Receipt ID:** \`${currentReceipt.receipt_id}\`\n- **UTC Timestamp:** \`${currentReceipt.timestamp_utc}\`\n- **Model ID:** \`${currentReceipt.model_id}\`\n- **SHA-256 Checksum:** \`${currentReceipt.sha256_checksum}\`\n`
+        : "";
       const header = `# BharatGrant AI — Application Pack\n**Target Scheme:** ${currentSchemeName}\n\n---\n\n`;
-      const blob = new Blob([header + rawProposalMarkdown], { type: "text/markdown;charset=utf-8" });
+      const blob = new Blob([header + rawProposalMarkdown + receiptBlock], {
+        type: "text/markdown;charset=utf-8",
+      });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

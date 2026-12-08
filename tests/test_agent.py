@@ -1,4 +1,4 @@
-"""Pytest suite for BharatGrant AI (offline, mocked Granite calls)."""
+"""Pytest suite for BharatGrant AI (offline, mocked Granite & Demo Mode tests)."""
 
 import io
 import json
@@ -15,27 +15,10 @@ DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "indian_startup_gr
 
 @pytest.fixture
 def client(monkeypatch):
-    """Flask test client with mocked watsonx config validation."""
-    monkeypatch.setattr(
-        agent_engine,
-        "validate_watsonx_config",
-        lambda: {
-            "api_key": "test-key",
-            "project_id": "test-project",
-            "url": "https://us-south.ml.cloud.ibm.com",
-            "model_id": "ibm/granite-3-8b-instruct",
-        },
-    )
-    monkeypatch.setattr(
-        flask_app,
-        "validate_watsonx_config",
-        lambda: {
-            "api_key": "test-key",
-            "project_id": "test-project",
-            "url": "https://us-south.ml.cloud.ibm.com",
-            "model_id": "ibm/granite-3-8b-instruct",
-        },
-    )
+    """Flask test client with deterministic live-mode env keys for mocked Granite tests."""
+    monkeypatch.setenv("IBM_CLOUD_API_KEY", "test-key")
+    monkeypatch.setenv("WATSONX_PROJECT_ID", "test-project")
+    monkeypatch.setenv("WATSONX_MODEL_ID", "ibm/granite-4-h-small")
     flask_app.app.config["TESTING"] = True
     with flask_app.app.test_client() as test_client:
         yield test_client
@@ -90,7 +73,7 @@ def test_student_pre_dpiit_prioritizes_nidhi_prayas():
     assert len(matches) == 4
     top_ids = [m["scheme_id"] for m in matches]
     assert top_ids[0] == "NIDHI-PRAYAS"
-    assert "SISFS" not in top_ids[:2]  # DPIIT-required schemes should rank lower
+    assert "SISFS" not in top_ids[:2]
 
 
 def test_defense_drone_prioritizes_idex_disc():
@@ -134,6 +117,91 @@ def test_compare_schemes_matrix():
         }.issubset(row.keys())
 
 
+def test_readiness_rating_factors_and_grade():
+    """compute_readiness_rating returns 0-100 score, A-D grade, 5 factors, and next action."""
+    profile = {
+        "stage": "Prototype",
+        "sector": "AgriTech",
+        "dpiit_registered": False,
+        "funding_needed_inr": 900_000,
+        "state": "Karnataka",
+        "entity_type": "Student / Individual",
+    }
+    matches = agent_engine.match_and_score_grants(profile)
+    no_pdf = agent_engine.compute_readiness_rating(profile, matches, pdf_provided=False)
+    with_pdf = agent_engine.compute_readiness_rating(profile, matches, pdf_provided=True)
+
+    assert 0 <= no_pdf["score"] <= 100
+    assert no_pdf["grade"] in {"A", "B", "C", "D"}
+    assert set(no_pdf["factors"].keys()) == {
+        "stage_alignment",
+        "compliance_dpiit",
+        "evidence_pdf_provided",
+        "funding_fit",
+        "scheme_coverage",
+    }
+    assert "DPIIT" in no_pdf["next_best_action"]
+    assert with_pdf["score"] > no_pdf["score"]
+    assert with_pdf["factors"]["evidence_pdf_provided"] == 100
+
+
+def test_what_if_unlock_radar():
+    """compute_what_if_unlocks simulates DPIIT/MVP/Incorporation upgrades accurately."""
+    profile = {
+        "stage": "Prototype",
+        "sector": "AgriTech",
+        "dpiit_registered": False,
+        "funding_needed_inr": 1_000_000,
+        "state": "Maharashtra",
+        "entity_type": "Student / Individual",
+    }
+    unlocks = agent_engine.compute_what_if_unlocks(profile)
+    assert len(unlocks) == 3
+    dpiit_sim = next(u for u in unlocks if u["id"] == "dpiit")
+    assert dpiit_sim["newly_unlocked_count"] >= 3
+    assert dpiit_sim["additional_funding_inr"] > 0
+    assert any(s["scheme_id"] == "SISFS" for s in dpiit_sim["unlocked_schemes"])
+
+
+def test_citation_gate_verified_and_flagged():
+    """verify_proposal_citations verifies grounded claims and flags over-cap/false claims."""
+    grants = agent_engine.load_grants_dataset()
+    nidhi = next(g for g in grants if g["scheme_id"] == "NIDHI-PRAYAS")
+
+    clean_text = (
+        "Tailored for NIDHI-PRAYAS under Department of Science & Technology (DST). "
+        "Milestone 1 budget: ₹4,00,000; Milestone 2: ₹6,00,000. "
+        "Checklist: Aadhaar Card & PAN, Prototype Concept Note, Bill of Materials, TBI Endorsement."
+    )
+    ok_res = agent_engine.verify_proposal_citations(clean_text, nidhi)
+    assert ok_res["status"] == "Grounded & Verified"
+    assert ok_res["flagged_claims"] == []
+    assert ok_res["grounded_confidence"] == 100
+
+    bad_text = (
+        "Under NIDHI-PRAYAS, DPIIT is mandatory and we request ₹50 Lakhs from DST."
+    )
+    warn_res = agent_engine.verify_proposal_citations(bad_text, nidhi)
+    assert warn_res["status"] == "Review Flagged Claim"
+    assert len(warn_res["flagged_claims"]) >= 2
+    assert warn_res["grounded_confidence"] < 100
+
+
+def test_sha256_decision_receipt_deterministic():
+    """generate_decision_receipt produces deterministic 64-char SHA-256 checksums."""
+    profile = {"stage": "MVP", "sector": "HealthTech", "dpiit_registered": True}
+    r1 = agent_engine.generate_decision_receipt(
+        profile, ["SISFS", "MEITY-SAMRIDH"], model_id="ibm/granite-4-h-small", timestamp_utc="2026-12-08T12:00:00Z"
+    )
+    r2 = agent_engine.generate_decision_receipt(
+        profile, ["SISFS", "MEITY-SAMRIDH"], model_id="ibm/granite-4-h-small", timestamp_utc="2026-12-08T12:00:00Z"
+    )
+    assert r1 == r2
+    assert r1["receipt_id"].startswith("BG-")
+    assert len(r1["sha256_checksum"]) == 64
+    assert r1["model_id"] == "ibm/granite-4-h-small"
+
+
 def test_index_route(client):
     """GET / should render the BharatGrant AI dashboard."""
     res = client.get("/")
@@ -160,9 +228,11 @@ def test_analyze_validation_and_json_flow(client, monkeypatch):
                 }
             )
         return (
-            "### 1. Executive Problem-Solution Pitch\nMocked pitch.\n\n"
+            "### 1. Executive Problem-Solution Pitch\n"
+            "Tailored for NIDHI-PRAYAS under Department of Science & Technology (DST).\n\n"
             "### 2. Milestone-Based Budget Utilization Plan\n- M1: ₹4,00,000\n\n"
-            "### 3. Application Readiness & Document Checklist\n- Aadhaar & PAN"
+            "### 3. Application Readiness & Document Checklist\n"
+            "- Aadhaar Card & PAN\n- Prototype Concept Note\n- Bill of Materials\n- TBI Endorsement"
         )
 
     monkeypatch.setattr(agent_engine, "_chat_completion", fake_chat)
@@ -176,11 +246,15 @@ def test_analyze_validation_and_json_flow(client, monkeypatch):
     )
     assert res.status_code == 200
     data = res.get_json()
+    assert data["execution_mode"] == "live"
     assert data["extracted_profile"]["sector"] == "AgriTech"
     assert len(data["agent_trace"]) == 3
     assert len(data["top_schemes"]) == 4
     assert len(data["comparison_matrix"]) == 4
-    assert "Executive Problem-Solution Pitch" in data["proposal_draft"]
+    assert "readiness_rating" in data
+    assert "what_if_unlocks" in data
+    assert data["citation_gate"]["status"] == "Grounded & Verified"
+    assert len(data["decision_receipt"]["sha256_checksum"]) == 64
 
 
 def test_analyze_pdf_upload(client, monkeypatch):
@@ -216,7 +290,7 @@ def test_analyze_pdf_upload(client, monkeypatch):
                 }
             )
             if "Extract the following fields" in messages[-1]["content"]
-            else "### 1. Executive Problem-Solution Pitch\nDefence pitch."
+            else "### 1. Executive Problem-Solution Pitch\nDefence pitch for IDEX-DISC."
         ),
     )
 
@@ -232,6 +306,7 @@ def test_analyze_pdf_upload(client, monkeypatch):
     data = res.get_json()
     assert data["pdf_ingested"] is True
     assert data["top_scheme_id"] == "IDEX-DISC"
+    assert data["readiness_rating"]["factors"]["evidence_pdf_provided"] == 100
 
 
 def test_draft_endpoint_and_refinement(client, monkeypatch):
@@ -243,7 +318,7 @@ def test_draft_endpoint_and_refinement(client, monkeypatch):
 
     def fake_chat(messages, max_tokens=600, temperature=0.2):
         captured_prompts.append(messages[-1]["content"])
-        return "### 1. Executive Problem-Solution Pitch\nRefined BIRAC BIG pitch."
+        return "### 1. Executive Problem-Solution Pitch\nRefined BIRAC-BIG pitch for BIRAC."
 
     monkeypatch.setattr(agent_engine, "_chat_completion", fake_chat)
 
@@ -273,5 +348,47 @@ def test_draft_endpoint_and_refinement(client, monkeypatch):
     assert res.status_code == 200
     data = res.get_json()
     assert data["scheme_id"] == "BIRAC-BIG"
-    assert "Refined BIRAC BIG pitch" in data["proposal_draft"]
+    assert "Refined BIRAC-BIG pitch" in data["proposal_draft"]
     assert "Focus budget on hardware R&D" in captured_prompts[-1]
+    assert "citation_gate" in data
+    assert "decision_receipt" in data
+
+
+def test_offline_demo_mode_without_credentials(monkeypatch):
+    """Missing credentials should trigger Offline Demo Mode cleanly without 500 errors."""
+    monkeypatch.delenv("IBM_CLOUD_API_KEY", raising=False)
+    monkeypatch.delenv("WATSONX_PROJECT_ID", raising=False)
+    flask_app.app.config["TESTING"] = True
+
+    with flask_app.app.test_client() as demo_client:
+        home = demo_client.get("/")
+        assert home.status_code == 200
+        assert b"Demo Mode (Offline)" in home.data
+
+        analyze_res = demo_client.post(
+            "/api/analyze",
+            json={
+                "startup_description": "Student team in Bengaluru building an AgriTech soil sensor prototype, not yet DPIIT registered.",
+                "target_amount": "10 Lakhs",
+            },
+        )
+        assert analyze_res.status_code == 200
+        analyze_data = analyze_res.get_json()
+        assert analyze_data["execution_mode"] == "demo"
+        assert analyze_data["extracted_profile"]["sector"] == "AgriTech"
+        assert analyze_data["top_scheme_id"] == "NIDHI-PRAYAS"
+        assert analyze_data["citation_gate"]["status"] == "Grounded & Verified"
+        assert len(analyze_data["decision_receipt"]["sha256_checksum"]) == 64
+
+        draft_res = demo_client.post(
+            "/api/draft",
+            json={
+                "profile": analyze_data["extracted_profile"],
+                "scheme_id": "BIRAC-BIG",
+                "refinement": "Add Risk Mitigation Section",
+            },
+        )
+        assert draft_res.status_code == 200
+        draft_data = draft_res.get_json()
+        assert draft_data["execution_mode"] == "demo"
+        assert "Risk Mitigation" in draft_data["proposal_draft"]

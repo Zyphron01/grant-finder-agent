@@ -4,7 +4,7 @@
 ![Flask](https://img.shields.io/badge/Flask-Web%20App-000000?style=flat-square&logo=flask&logoColor=white)
 ![IBM watsonx.ai](https://img.shields.io/badge/IBM-watsonx.ai-054ADA?style=flat-square)
 ![IBM Granite 4.0](https://img.shields.io/badge/IBM%20Granite-4.0-1F70C1?style=flat-square)
-![Pytest](https://img.shields.io/badge/Pytest-8%20Passing-16A34A?style=flat-square&logo=pytest&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-13%20Passing-16A34A?style=flat-square&logo=pytest&logoColor=white)
 
 **BharatGrant AI** is an Agentic RAG web application built for **Problem Statement No. 18 (AI Grant and Funding Finder for Startups)** under the **IBM SkillsBuild & AICTE University Engagement Internship (2026)**. It analyzes founder descriptions or uploaded PDF pitch decks, ranks eligible Indian government funding schemes, and synthesizes tailored, submission-ready grant proposals with milestone budgets.
 
@@ -17,7 +17,11 @@
 - **PDF Pitch Deck Ingestion:** Optional drag-and-drop `.pdf` upload parsed via `pypdf` and merged with founder text prior to profile extraction.
 - **Side-by-Side Scheme Comparison Matrix:** Structured comparison across max grant cap, funding type (pure grant, convertible/debt, co-investment, or loan), DPIIT requirement, fit score, and best-fit rationale.
 - **Per-Scheme Proposal Drafting & Iterative Refinement:** Generate a 150-word executive pitch, milestone-based INR budget plan, and document readiness checklist for any matched card, then refine iteratively with quick chips or custom instructions.
-- **One-Click Export:** Copy formatted proposals to the clipboard or download a complete `.md` application pack.
+- **Grant Readiness Scorecard (`compute_readiness_rating`):** Computes a `0–100` score, `A–D` grade, 5-factor breakdown (`stage_alignment`, `compliance_dpiit`, `evidence_pdf_provided`, `funding_fit`, `scheme_coverage`), and highest-leverage next action.
+- **What-If Unlock Radar (`compute_what_if_unlocks`):** Interactive counterfactual simulation toggles (e.g., DPIIT recognition, MVP milestone, Pvt Ltd/LLP incorporation) showing newly unlocked schemes and INR funding ceilings.
+- **Citation Gate & SHA-256 Decision Receipts (`verify_proposal_citations`, `generate_decision_receipt`):** Audits generated proposals against the selected scheme's JSON record and embeds a verifiable SHA-256 receipt in the UI and `.md` export.
+- **Automatic Offline Demo Mode (`is_demo_mode`):** Automatically runs deterministic extraction and scheme-grounded templates when watsonx.ai credentials are missing or `demo_mode: true` is passed, indicated by a live/demo header pill.
+- **One-Click Export:** Copy formatted proposals to the clipboard or download a complete `.md` application pack with the embedded SHA-256 Decision Receipt.
 
 ---
 
@@ -53,7 +57,7 @@ grant-finder-agent/
 ├── static/
 │   └── style.css                   # Dashboard styling
 └── tests/
-    └── test_agent.py               # Offline pytest suite (8 tests with mocked Granite calls)
+    └── test_agent.py               # Offline pytest suite (13 tests with mocked Granite & Demo Mode)
 ```
 
 ---
@@ -114,7 +118,7 @@ Run the offline `pytest` suite:
 ```bash
 pytest -v
 ```
-`tests/test_agent.py` verifies `indian_startup_grants.json` schema integrity across all 12 schemes, eligibility ranking logic (`NIDHI-PRAYAS` for pre-DPIIT student prototypes; `IDEX-DISC` for defense drone startups), comparison matrix generation, and Flask routes (`GET /`, `POST /api/analyze` JSON & PDF upload, and `POST /api/draft` refinement) using mocked Granite responses.
+`tests/test_agent.py` verifies `indian_startup_grants.json` schema integrity across all 12 schemes, eligibility ranking logic (`NIDHI-PRAYAS` for pre-DPIIT student prototypes; `IDEX-DISC` for defense drone startups), Grant Readiness Rating, What-If Unlock Radar, Citation Gate auditing, SHA-256 Decision Receipts, Offline Demo Mode, and Flask routes (`GET /`, `POST /api/analyze`, and `POST /api/draft`).
 
 ---
 
