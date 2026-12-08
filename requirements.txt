@@ -1,0 +1,6 @@
+flask
+ibm-watsonx-ai
+python-dotenv
+gunicorn
+pypdf
+pytest

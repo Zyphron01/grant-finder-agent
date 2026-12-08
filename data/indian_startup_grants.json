@@ -1,0 +1,338 @@
+[
+  {
+    "scheme_id": "NIDHI-PRAYAS",
+    "scheme_name": "NIDHI-PRAYAS (Promoting and Accelerating Young and Aspiring Technology Entrepreneurs)",
+    "ministry_or_agency": "Department of Science & Technology (DST)",
+    "max_grant_inr": 1000000,
+    "stage_eligible": ["Ideation", "Prototype"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "DeepTech",
+      "Hardware",
+      "IoT",
+      "AgriTech",
+      "HealthTech",
+      "CleanTech",
+      "Manufacturing",
+      "Robotics",
+      "Electronics"
+    ],
+    "summary": "Proof-of-concept grant supporting young innovators and aspiring tech entrepreneurs to convert innovative ideas into physical working prototypes through DST-recognized Prayas Centres (TBIs).",
+    "eligibility_criteria": "Indian citizen aged 18+ with an original hardware or physical product innovation; must apply through a DST-approved Prayas Centre (TBI); individuals, student teams, or early-stage startups under 2 years old are eligible.",
+    "documents_required": [
+      "Aadhaar Card & PAN of Applicant",
+      "Detailed Prototype & Technical Concept Note",
+      "Bill of Materials (BoM) & Cost Estimate",
+      "IP Ownership / Non-Plagiarism Declaration",
+      "TBI Incubation Endorsement Letter"
+    ],
+    "portal_url": "https://www.nidhi-prayas.org/"
+  },
+  {
+    "scheme_id": "SISFS",
+    "scheme_name": "Startup India Seed Fund Scheme (SISFS)",
+    "ministry_or_agency": "DPIIT, Ministry of Commerce & Industry",
+    "max_grant_inr": 5000000,
+    "stage_eligible": ["Ideation", "Prototype", "MVP", "Early Traction"],
+    "dpiit_required": true,
+    "target_sectors": [
+      "Sector Agnostic",
+      "AgriTech",
+      "HealthTech",
+      "FinTech",
+      "EdTech",
+      "AI/ML",
+      "CleanTech",
+      "SaaS",
+      "DeepTech",
+      "Manufacturing"
+    ],
+    "summary": "Provides financial assistance to DPIIT-recognized startups for proof of concept, prototype development, product trials, market entry, and commercialization via approved incubators (up to ₹20L grant + ₹50L convertible/debt).",
+    "eligibility_criteria": "Must be a DPIIT-recognized startup incorporated not more than 2 years ago at the time of application; at least 51% Indian promoter shareholding; must not have received more than ₹10 lakh from other central/state schemes.",
+    "documents_required": [
+      "DPIIT Recognition Certificate",
+      "Certificate of Incorporation (COI)",
+      "Pitch Deck & Business Plan",
+      "Shareholding Pattern & Cap Table",
+      "Bank Statements & Audited/Provisional Financials"
+    ],
+    "portal_url": "https://seedfund.startupindia.gov.in/"
+  },
+  {
+    "scheme_id": "MEITY-TIDE-2",
+    "scheme_name": "MeitY TIDE 2.0 (Technology Incubation and Development of Entrepreneurs)",
+    "ministry_or_agency": "Ministry of Electronics & Information Technology (MeitY)",
+    "max_grant_inr": 700000,
+    "stage_eligible": ["Ideation", "Prototype", "MVP"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "AI/ML",
+      "IoT",
+      "Blockchain",
+      "Robotics",
+      "FinTech",
+      "HealthTech",
+      "EdTech",
+      "AgriTech",
+      "SaaS",
+      "Electronics"
+    ],
+    "summary": "Supports ICT-enabled startups leveraging emerging technologies (IoT, AI, Blockchain, Robotics) through Entrepreneur-in-Residence (EiR) fellowships (up to ₹4L) and prototype grants (up to ₹7L) via MeitY-empanelled TIDE 2.0 incubators.",
+    "eligibility_criteria": "Indian startups or student/faculty innovators building ICT/deep-tech solutions in national priority areas; must be incubated at one of the 51 MeitY-approved TIDE 2.0 incubation centres.",
+    "documents_required": [
+      "Founder Resume & Identity Proof",
+      "Technical Architecture & ICT Innovation Pitch",
+      "Incubator Application & Milestone Plan",
+      "Certificate of Incorporation (if incorporated)"
+    ],
+    "portal_url": "https://meitystartuphub.in/"
+  },
+  {
+    "scheme_id": "MEITY-SAMRIDH",
+    "scheme_name": "MeitY SAMRIDH (Startup Accelerators of MeitY for Product Innovation, Development and Growth)",
+    "ministry_or_agency": "Ministry of Electronics & Information Technology (MeitY)",
+    "max_grant_inr": 4000000,
+    "stage_eligible": ["MVP", "Early Traction", "Scaling"],
+    "dpiit_required": true,
+    "target_sectors": [
+      "SaaS",
+      "AI/ML",
+      "FinTech",
+      "HealthTech",
+      "EdTech",
+      "AgriTech",
+      "Cybersecurity",
+      "Enterprise Tech",
+      "DeepTech"
+    ],
+    "summary": "Matching-funding accelerator program providing up to ₹40 Lakhs to software and IT-product startups with existing traction to scale customer acquisition, product readiness, and investor readiness.",
+    "eligibility_criteria": "DPIIT-recognized IT/software product startup with an existing MVP/product and early customer traction; requires matching investment commitment from a MeitY-selected accelerator or co-investor.",
+    "documents_required": [
+      "DPIIT Recognition Certificate",
+      "Certificate of Incorporation",
+      "Customer Traction & Revenue Metrics",
+      "Co-Investor / Accelerator Term Sheet",
+      "Audited Financial Statements"
+    ],
+    "portal_url": "https://meitystartuphub.in/samridh"
+  },
+  {
+    "scheme_id": "BIRAC-BIG",
+    "scheme_name": "BIRAC Biotechnology Ignition Grant (BIG)",
+    "ministry_or_agency": "Biotechnology Industry Research Assistance Council (BIRAC), DBT",
+    "max_grant_inr": 5000000,
+    "stage_eligible": ["Ideation", "Prototype", "MVP"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "HealthTech",
+      "BioTech",
+      "MedTech",
+      "AgriTech",
+      "CleanTech",
+      "Diagnostics",
+      "Pharma"
+    ],
+    "summary": "Flagship early-stage grant up to ₹50 Lakhs over 18 months for biotech, medtech, diagnostics, and life-sciences innovators to establish proof-of-concept and validate commercialization potential.",
+    "eligibility_criteria": "Indian individuals, academic entrepreneurs, or private limited startups/LLPs incorporated less than 5 years ago with at least 51% Indian ownership; project must have high-novelty biotechnology/medtech IP.",
+    "documents_required": [
+      "Detailed Scientific & Technical Proposal",
+      "Prior Art & IP Freedom-to-Operate Summary",
+      "18-Month Milestone & Budget Plan",
+      "Certificate of Incorporation / Academic NOC",
+      "BIG Partner Incubator Letter of Support"
+    ],
+    "portal_url": "https://birac.nic.in/big.php"
+  },
+  {
+    "scheme_id": "IDEX-DISC",
+    "scheme_name": "iDEX DISC (Defence India Startup Challenge)",
+    "ministry_or_agency": "Innovations for Defence Excellence (iDEX), Ministry of Defence",
+    "max_grant_inr": 15000000,
+    "stage_eligible": ["Prototype", "MVP", "Early Traction"],
+    "dpiit_required": true,
+    "target_sectors": [
+      "Defence",
+      "Aerospace",
+      "Drones",
+      "Robotics",
+      "Cybersecurity",
+      "AI/ML",
+      "Electronics",
+      "DeepTech"
+    ],
+    "summary": "Supports startups developing indigenous defence, aerospace, drone, autonomous systems, and cybersecurity solutions against problem statements issued by the Indian Armed Forces and DPSUs, with grants up to ₹1.5 Crore.",
+    "eligibility_criteria": "DPIIT-recognized Indian startup or MSME with minimum 51% Indian shareholding; must propose a viable technical solution to an active DISC/ADITI problem statement.",
+    "documents_required": [
+      "DPIIT Recognition Certificate",
+      "Certificate of Incorporation & Shareholding Proof",
+      "Technical Solution Proposal for Problem Statement",
+      "TRL Readiness & Testing Roadmap",
+      "Team Technical Credentials"
+    ],
+    "portal_url": "https://idex.gov.in/"
+  },
+  {
+    "scheme_id": "AIM-ANIC",
+    "scheme_name": "Atal New India Challenge (ANIC - AIM)",
+    "ministry_or_agency": "Atal Innovation Mission (AIM), NITI Aayog",
+    "max_grant_inr": 10000000,
+    "stage_eligible": ["Prototype", "MVP", "Early Traction"],
+    "dpiit_required": true,
+    "target_sectors": [
+      "CleanTech",
+      "AgriTech",
+      "HealthTech",
+      "Water & Sanitation",
+      "Mobility",
+      "SpaceTech",
+      "DeepTech",
+      "Hardware"
+    ],
+    "summary": "Provides milestone-based grants up to ₹1 Crore over 12-18 months for startups commercializing technology-based innovations that solve critical national and social-impact challenges.",
+    "eligibility_criteria": "DPIIT-recognized Indian startup or MSME with a working prototype (TRL 4+) addressing one of AIM's published sectoral challenge themes.",
+    "documents_required": [
+      "DPIIT Recognition Certificate",
+      "Working Prototype Demo Video & Specs",
+      "Commercialization & Deployment Plan",
+      "Certificate of Incorporation",
+      "Financial Projections & Utilization Schedule"
+    ],
+    "portal_url": "https://aim.gov.in/atal-new-india-challenge.php"
+  },
+  {
+    "scheme_id": "MSME-IDEA-HACKATHON",
+    "scheme_name": "MSME Innovative Scheme (Idea Hackathon)",
+    "ministry_or_agency": "Ministry of Micro, Small & Medium Enterprises (MoMSME)",
+    "max_grant_inr": 1500000,
+    "stage_eligible": ["Ideation", "Prototype"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "Manufacturing",
+      "AgriTech",
+      "CleanTech",
+      "Hardware",
+      "IoT",
+      "HealthTech",
+      "Sector Agnostic",
+      "Rural Tech"
+    ],
+    "summary": "Supports individuals, students, and MSMEs with grants up to ₹15 Lakhs per approved idea to develop and nurture innovative concepts into prototypes via Host Institutes (universities/TBIs).",
+    "eligibility_criteria": "Any Indian citizen, student, or Udyam-registered MSME with an innovative, commercially viable idea; must submit through an approved MSME Host Institute.",
+    "documents_required": [
+      "Udyam Registration (for MSMEs) or Student/Citizen ID",
+      "Idea Concept Note & Innovation Summary",
+      "Host Institute Endorsement",
+      "Budget Breakup (Machinery, Raw Material, Testing)"
+    ],
+    "portal_url": "https://innovative.msme.gov.in/"
+  },
+  {
+    "scheme_id": "KARNATAKA-ELEVATE",
+    "scheme_name": "Karnataka Elevate (Idea2PoC Grant)",
+    "ministry_or_agency": "Department of Electronics, IT, Bt and S&T, Government of Karnataka",
+    "max_grant_inr": 5000000,
+    "stage_eligible": ["Ideation", "Prototype", "MVP"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "Sector Agnostic",
+      "AgriTech",
+      "HealthTech",
+      "AI/ML",
+      "SaaS",
+      "FinTech",
+      "CleanTech",
+      "BioTech",
+      "DeepTech"
+    ],
+    "summary": "State-level grant-in-aid up to ₹50 Lakhs for Karnataka-registered startups to validate ideas, build prototypes/MVPs, and achieve commercial readiness, paired with mentorship and incubation.",
+    "eligibility_criteria": "Startup must be registered in Karnataka (under Karnataka Startup Cell) as a Private Limited, LLP, or Partnership firm; idea must be innovative with strong scalability and job creation potential in Karnataka.",
+    "documents_required": [
+      "Karnataka Startup Cell Registration",
+      "Certificate of Incorporation (Karnataka Registered Address)",
+      "Pitch Deck & PoC Milestone Plan",
+      "Founder PAN & Aadhaar",
+      "Bank Account & CA-Certified Expenditure Plan"
+    ],
+    "portal_url": "https://www.missionstartupkarnataka.org/"
+  },
+  {
+    "scheme_id": "NIDHI-EIR",
+    "scheme_name": "NIDHI-EIR (Entrepreneur in Residence)",
+    "ministry_or_agency": "Department of Science & Technology (DST)",
+    "max_grant_inr": 360000,
+    "stage_eligible": ["Ideation"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "Sector Agnostic",
+      "DeepTech",
+      "AgriTech",
+      "HealthTech",
+      "CleanTech",
+      "AI/ML",
+      "Hardware"
+    ],
+    "summary": "Monthly fellowship grant up to ₹30,000/month for 12 months (max ₹3.6 Lakhs) to support graduating students or aspiring tech entrepreneurs while they explore and validate a venture idea full-time at a TBI.",
+    "eligibility_criteria": "Indian citizen with a science/engineering/technology degree or strong domain background; must commit full-time to exploring an entrepreneurial idea at a DST-approved Technology Business Incubator without concurrent salary.",
+    "documents_required": [
+      "Academic Degree Certificates & CV",
+      "Venture Idea & Customer Discovery Plan",
+      "Full-Time Commitment Declaration",
+      "TBI Host Acceptance Letter"
+    ],
+    "portal_url": "https://www.nidhi-eir.in/"
+  },
+  {
+    "scheme_id": "STAND-UP-INDIA",
+    "scheme_name": "Stand-Up India Scheme",
+    "ministry_or_agency": "Department of Financial Services, Ministry of Finance",
+    "max_grant_inr": 10000000,
+    "stage_eligible": ["Early Traction", "Scaling"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "Manufacturing",
+      "Services",
+      "Trading",
+      "AgriTech",
+      "HealthTech",
+      "Retail",
+      "Sector Agnostic"
+    ],
+    "summary": "Facilitates bank loans between ₹10 Lakhs and ₹1 Crore (backed by CGFSI credit guarantee) for greenfield enterprises in manufacturing, services, or agri-allied sectors led by women or SC/ST entrepreneurs.",
+    "eligibility_criteria": "At least 51% shareholding and controlling stake held by a Woman or SC/ST entrepreneur aged 18+; enterprise must be a greenfield project; borrower must not be in default to any bank/FI.",
+    "documents_required": [
+      "Identity, Address & Category/Women Promoter Proof",
+      "Detailed Project Report (DPR)",
+      "Business Incorporation & Udyam Registration",
+      "Premises Lease/Ownership & Quotations for Equipment",
+      "6-Month Bank Statement & Income Tax Returns"
+    ],
+    "portal_url": "https://www.standupmitra.in/"
+  },
+  {
+    "scheme_id": "WEP-DST-SEED",
+    "scheme_name": "Women Entrepreneurship Platform (WEP) / DST-SEED Women Technology Park",
+    "ministry_or_agency": "NITI Aayog & Department of Science & Technology (DST)",
+    "max_grant_inr": 2500000,
+    "stage_eligible": ["Ideation", "Prototype", "MVP", "Early Traction"],
+    "dpiit_required": false,
+    "target_sectors": [
+      "HealthTech",
+      "AgriTech",
+      "CleanTech",
+      "EdTech",
+      "Social Impact",
+      "FinTech",
+      "Rural Tech",
+      "Sector Agnostic"
+    ],
+    "summary": "Supports women-led startups and science/technology entrepreneurs with mentorship, incubation, market linkage via NITI Aayog's WEP, and DST-SEED grants up to ₹25 Lakhs for socially impactful tech deployment.",
+    "eligibility_criteria": "Women-founded or women-led startup/social enterprise (minimum 51% women ownership or lead investigator) building scalable technology or community-impact solutions in India.",
+    "documents_required": [
+      "Women Founder Identity & Ownership Proof",
+      "Project Proposal & Social/Commercial Impact Plan",
+      "Entity Registration / NGO / Incubator Affiliation",
+      "Budget Utilization & Milestone Schedule"
+    ],
+    "portal_url": "https://wep.gov.in/"
+  }
+]

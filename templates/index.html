@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BharatGrant AI — Startup Funding &amp; Proposal Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-badge">Agentic RAG • Indian Startup Grant Intelligence</div>
+      <h1>BharatGrant AI — Startup Funding &amp; Proposal Agent</h1>
+      <p class="hero-subtitle">
+        Describe your venture or upload your pitch deck PDF to extract eligibility signals,
+        compare 12+ Indian government schemes, and iteratively draft submission-ready proposals.
+      </p>
+    </header>
+
+    <main class="container">
+      <!-- Input Card -->
+      <section class="card input-card">
+        <div class="card-header-row">
+          <div>
+            <h2>1. Describe Your Startup</h2>
+            <p class="muted">
+              Include your stage, sector, state, DPIIT status, and what you are building.
+            </p>
+          </div>
+        </div>
+
+        <div class="sample-pills" aria-label="Sample founder scenarios">
+          <span class="sample-label">Try a scenario:</span>
+          <button
+            type="button"
+            class="pill-btn"
+            data-desc="We are a 3-member engineering student team in Bengaluru, Karnataka building a solar-powered IoT soil moisture and NPK sensor prototype for smallholder farmers. We are not yet DPIIT registered and need funding to build 15 field-test hardware units."
+            data-amount="10 Lakhs"
+          >
+            Student AgriTech Prototype in Karnataka
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            data-desc="We are a DPIIT-recognized Private Limited HealthTech startup in Pune with a working AI-assisted diabetic retinopathy screening MVP validated at two clinics. Looking for grant and accelerator support to run multi-hospital pilots and scale."
+            data-amount="35 Lakhs"
+          >
+            DPIIT-Registered HealthTech MVP
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            data-desc="We are an early-stage DPIIT-registered deep-tech startup building autonomous GPS-denied micro-drones for border surveillance and industrial inspection. We have a working prototype and seek defence innovation funding for ruggedized field trials."
+            data-amount="1.2 Crore"
+          >
+            Early-Stage Defense Drone Startup
+          </button>
+        </div>
+
+        <form id="analyzeForm" class="analyze-form">
+          <div class="form-group">
+            <label for="startupDescription">Startup Description</label>
+            <textarea
+              id="startupDescription"
+              name="startup_description"
+              rows="4"
+              placeholder="e.g., We are a DPIIT-registered CleanTech startup in Tamil Nadu with a working MVP for low-cost greywater recycling..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="pitchDeckInput">Upload Pitch Deck / Concept Note (PDF, Optional)</label>
+            <div id="pdfDropzone" class="pdf-dropzone" tabindex="0" role="button">
+              <input
+                type="file"
+                id="pitchDeckInput"
+                name="pitch_deck"
+                accept=".pdf,application/pdf"
+                class="hidden-file-input"
+              />
+              <div id="dropzonePrompt" class="dropzone-prompt">
+                <span class="dropzone-icon">&#128196;</span>
+                <span>Drag &amp; drop your <strong>.pdf</strong> pitch deck here, or <u>browse</u></span>
+              </div>
+              <div id="dropzoneFileInfo" class="dropzone-file-info hidden">
+                <span id="selectedFileName"></span>
+                <button type="button" id="clearPdfBtn" class="clear-file-btn">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group target-group">
+              <label for="targetAmount">Target Grant Amount (Optional)</label>
+              <input
+                type="text"
+                id="targetAmount"
+                name="target_amount"
+                placeholder="e.g., 15 Lakhs or 5000000"
+              />
+            </div>
+
+            <button type="submit" id="submitBtn" class="primary-btn">
+              <span class="btn-text">Find Grants &amp; Draft Proposal</span>
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+
+        <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+      </section>
+
+      <!-- Live 3-Step Agent Execution Trace -->
+      <section id="traceSection" class="card trace-card hidden">
+        <h2>2. Live 3-Step Agent Execution Trace</h2>
+        <div class="trace-grid">
+          <div class="trace-step" id="traceStep1">
+            <div class="trace-step-header">
+              <span class="step-num">Step 1</span>
+              <span class="step-status" id="statusStep1">Pending</span>
+            </div>
+            <h3>Profile Extraction</h3>
+            <p id="descStep1" class="trace-desc">
+              Extracting stage, sector, DPIIT status, state, and funding target via Granite.
+            </p>
+          </div>
+
+          <div class="trace-step" id="traceStep2">
+            <div class="trace-step-header">
+              <span class="step-num">Step 2</span>
+              <span class="step-status" id="statusStep2">Pending</span>
+            </div>
+            <h3>RAG Scheme Filtering</h3>
+            <p id="descStep2" class="trace-desc">
+              Scoring 12 verified Indian government schemes on eligibility &amp; prerequisites.
+            </p>
+          </div>
+
+          <div class="trace-step" id="traceStep3">
+            <div class="trace-step-header">
+              <span class="step-num">Step 3</span>
+              <span class="step-status" id="statusStep3">Pending</span>
+            </div>
+            <h3>Granite Proposal Synthesis</h3>
+            <p id="descStep3" class="trace-desc">
+              Drafting grounded 150-word pitch, milestone budget, and document checklist.
+            </p>
+          </div>
+        </div>
+
+        <div id="profileChips" class="profile-chips hidden"></div>
+      </section>
+
+      <!-- Side-by-Side Scheme Comparison Matrix -->
+      <section id="comparisonSection" class="card comparison-card hidden">
+        <div class="section-heading">
+          <h2>3. Side-by-Side Scheme Comparison Matrix</h2>
+          <span class="muted">Top matched schemes compared</span>
+        </div>
+        <div class="table-wrap">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Scheme</th>
+                <th>Max Grant</th>
+                <th>Funding Type</th>
+                <th>DPIIT</th>
+                <th>Fit</th>
+                <th>Best Fit Reason</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Results Grid -->
+      <section id="resultsSection" class="results-layout hidden">
+        <div class="matches-column">
+          <div class="section-heading">
+            <h2>4. Top Matched Grant Schemes</h2>
+            <span class="muted">Click any scheme to draft its proposal</span>
+          </div>
+          <div id="grantCards" class="grant-cards"></div>
+        </div>
+
+        <div class="proposal-column">
+          <div class="card proposal-card">
+            <div class="proposal-header">
+              <div>
+                <h2>5. Tailored Grant Proposal Draft</h2>
+                <p id="proposalSchemeSubtitle" class="muted"></p>
+              </div>
+              <div class="proposal-actions">
+                <button type="button" id="copyProposalBtn" class="secondary-btn">
+                  Copy Proposal
+                </button>
+                <button type="button" id="downloadProposalBtn" class="secondary-btn">
+                  Download Application Pack (.md)
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Refinement Bar -->
+            <div class="refine-bar">
+              <div class="refine-title">Refine Proposal with Granite Agent</div>
+              <div class="refine-chips">
+                <button
+                  type="button"
+                  class="refine-chip"
+                  data-refine="Emphasize hardware/technical R&D and prototyping milestones in the budget utilization plan."
+                >
+                  Emphasize R&amp;D &amp; Prototyping Budget
+                </button>
+                <button
+                  type="button"
+                  class="refine-chip"
+                  data-refine="Add a concise Technical & Commercial Risk Mitigation section after the budget plan."
+                >
+                  Add Risk Mitigation Section
+                </button>
+                <button
+                  type="button"
+                  class="refine-chip"
+                  data-refine="Shorten the Executive Problem-Solution Pitch to a crisp 100-word summary."
+                >
+                  Shorten to 100-Word Executive Pitch
+                </button>
+              </div>
+              <div class="refine-input-row">
+                <input
+                  type="text"
+                  id="customRefineInput"
+                  placeholder="Custom instruction (e.g., make tone more formal for DST reviewers)..."
+                />
+                <button type="button" id="applyRefineBtn" class="secondary-btn refine-apply-btn">
+                  Refine
+                </button>
+              </div>
+            </div>
+
+            <div id="proposalLoading" class="proposal-loading hidden">
+              <span class="btn-spinner dark-spinner" aria-hidden="true"></span>
+              <span>Synthesizing tailored proposal with Granite...</span>
+            </div>
+            <div id="proposalContent" class="proposal-body"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById("analyzeForm");
+    const descInput = document.getElementById("startupDescription");
+    const amountInput = document.getElementById("targetAmount");
+    const pitchDeckInput = document.getElementById("pitchDeckInput");
+    const pdfDropzone = document.getElementById("pdfDropzone");
+    const dropzonePrompt = document.getElementById("dropzonePrompt");
+    const dropzoneFileInfo = document.getElementById("dropzoneFileInfo");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const clearPdfBtn = document.getElementById("clearPdfBtn");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = submitBtn.querySelector(".btn-text");
+    const btnSpinner = submitBtn.querySelector(".btn-spinner");
+    const errorBanner = document.getElementById("errorBanner");
+
+    const traceSection = document.getElementById("traceSection");
+    const profileChips = document.getElementById("profileChips");
+    const comparisonSection = document.getElementById("comparisonSection");
+    const comparisonBody = document.getElementById("comparisonBody");
+    const resultsSection = document.getElementById("resultsSection");
+    const grantCards = document.getElementById("grantCards");
+    const proposalContent = document.getElementById("proposalContent");
+    const proposalLoading = document.getElementById("proposalLoading");
+    const proposalSchemeSubtitle = document.getElementById("proposalSchemeSubtitle");
+    const copyProposalBtn = document.getElementById("copyProposalBtn");
+    const downloadProposalBtn = document.getElementById("downloadProposalBtn");
+    const customRefineInput = document.getElementById("customRefineInput");
+    const applyRefineBtn = document.getElementById("applyRefineBtn");
+
+    let rawProposalMarkdown = "";
+    let currentProfile = null;
+    let currentSchemeId = "";
+    let currentSchemeName = "";
+    let currentDescription = "";
+    let traceTimer1 = null;
+    let traceTimer2 = null;
+
+    // Sample scenario pills
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        descInput.value = btn.dataset.desc || "";
+        amountInput.value = btn.dataset.amount || "";
+        descInput.focus();
+      });
+    });
+
+    // PDF Dropzone handlers
+    function updatePdfDisplay(file) {
+      if (file) {
+        selectedFileName.textContent = `Attached: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+        dropzonePrompt.classList.add("hidden");
+        dropzoneFileInfo.classList.remove("hidden");
+      } else {
+        pitchDeckInput.value = "";
+        selectedFileName.textContent = "";
+        dropzonePrompt.classList.remove("hidden");
+        dropzoneFileInfo.classList.add("hidden");
+      }
+    }
+
+    pdfDropzone.addEventListener("click", (e) => {
+      if (e.target !== clearPdfBtn) pitchDeckInput.click();
+    });
+    pdfDropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pitchDeckInput.click();
+      }
+    });
+    pitchDeckInput.addEventListener("change", () => {
+      updatePdfDisplay(pitchDeckInput.files[0] || null);
+    });
+    clearPdfBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      updatePdfDisplay(null);
+    });
+    pdfDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.add("drag-over");
+    });
+    pdfDropzone.addEventListener("dragleave", () => {
+      pdfDropzone.classList.remove("drag-over");
+    });
+    pdfDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        pitchDeckInput.files = dt.files;
+        updatePdfDisplay(file);
+      }
+    });
+
+    function setStepState(stepNum, state, statusLabel, text) {
+      const card = document.getElementById(`traceStep${stepNum}`);
+      const statusEl = document.getElementById(`statusStep${stepNum}`);
+      const descEl = document.getElementById(`descStep${stepNum}`);
+      card.classList.remove("is-running", "is-done", "is-error");
+      if (state) card.classList.add(state);
+      if (statusLabel) statusEl.textContent = statusLabel;
+      if (text) descEl.textContent = text;
+    }
+
+    function resetTraceRunning() {
+      clearTimeout(traceTimer1);
+      clearTimeout(traceTimer2);
+      traceSection.classList.remove("hidden");
+      profileChips.classList.add("hidden");
+      profileChips.innerHTML = "";
+      comparisonSection.classList.add("hidden");
+      resultsSection.classList.add("hidden");
+
+      setStepState(1, "is-running", "Running...", "Extracting structured startup profile via IBM Granite...");
+      setStepState(2, "", "Queued", "Waiting for extracted founder profile...");
+      setStepState(3, "", "Queued", "Waiting for #1 matched scheme...");
+
+      traceTimer1 = setTimeout(() => {
+        setStepState(1, "is-done", "Completed", "Founder profile extracted.");
+        setStepState(2, "is-running", "Running...", "Scoring 12 Indian government schemes...");
+      }, 1200);
+
+      traceTimer2 = setTimeout(() => {
+        setStepState(2, "is-done", "Completed", "Top 4 schemes ranked.");
+        setStepState(3, "is-running", "Running...", "Synthesizing grounded proposal & budget plan...");
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = escapeHtml(md).split(/\r?\n/);
+      let html = "";
+      let inList = false;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
+          continue;
+        }
+        if (trimmed.startsWith("### ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${trimmed.slice(4)}</h3>`;
+        } else if (trimmed.startsWith("## ")) {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<h3>${trimmed.slice(3)}</h3>`;
+        } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+          if (!inList) {
+            html += "<ul>";
+            inList = true;
+          }
+          const itemText = trimmed
+            .slice(2)
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+          html += `<li>${itemText}</li>`;
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          const formatted = trimmed.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+          html += `<p>${formatted}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    function renderProfileChips(profile) {
+      const items = [
+        ["Stage", profile.stage],
+        ["Sector", profile.sector],
+        ["DPIIT", profile.dpiit_registered ? "Registered" : "Not Registered"],
+        ["Target Ask", `₹${Number(profile.funding_needed_inr || 0).toLocaleString("en-IN")}`],
+        ["State", profile.state],
+        ["Entity", profile.entity_type],
+      ];
+      profileChips.innerHTML = items
+        .map(
+          ([label, val]) =>
+            `<div class="profile-chip"><span class="chip-label">${escapeHtml(label)}</span><span class="chip-value">${escapeHtml(val)}</span></div>`
+        )
+        .join("");
+      profileChips.classList.remove("hidden");
+    }
+
+    function renderComparisonMatrix(rows) {
+      if (!rows || !rows.length) return;
+      comparisonBody.innerHTML = rows
+        .map(
+          (row) => `
+          <tr>
+            <td><strong>${escapeHtml(row.scheme_id)}</strong><div class="table-sub">${escapeHtml(row.ministry_or_agency)}</div></td>
+            <td>${escapeHtml(row.max_grant_formatted)}</td>
+            <td><span class="type-pill">${escapeHtml(row.funding_type)}</span></td>
+            <td>${escapeHtml(row.dpiit_required)}</td>
+            <td><strong>${row.match_score}%</strong></td>
+            <td>${escapeHtml(row.best_fit_reason)}</td>
+          </tr>
+        `
+        )
+        .join("");
+      comparisonSection.classList.remove("hidden");
+    }
+
+    function highlightActiveCard(schemeId) {
+      document.querySelectorAll(".grant-card").forEach((card) => {
+        card.classList.toggle("active-draft-card", card.dataset.schemeId === schemeId);
+      });
+    }
+
+    function renderGrantCards(schemes) {
+      grantCards.innerHTML = schemes
+        .map((scheme, idx) => {
+          const scoreClass =
+            scheme.match_score >= 80
+              ? "score-high"
+              : scheme.match_score >= 60
+              ? "score-mid"
+              : "score-low";
+
+          const reasonsHtml = (scheme.match_reasons || [])
+            .map((r) => `<li>${escapeHtml(r)}</li>`)
+            .join("");
+
+          const warningsHtml = (scheme.missing_prerequisites || []).length
+            ? `<div class="warnings-box"><strong>Prerequisites / Notes:</strong><ul>${scheme.missing_prerequisites
+                .map((w) => `<li>${escapeHtml(w)}</li>`)
+                .join("")}</ul></div>`
+            : "";
+
+          return `
+            <article class="card grant-card ${idx === 0 ? "top-match active-draft-card" : ""}" data-scheme-id="${escapeHtml(scheme.scheme_id)}">
+              <div class="grant-card-top">
+                <div>
+                  <div class="grant-rank-row">
+                    <span class="rank-tag">#${idx + 1} Match</span>
+                    <span class="agency-tag">${escapeHtml(scheme.ministry_or_agency)}</span>
+                  </div>
+                  <h3>${escapeHtml(scheme.scheme_name)}</h3>
+                </div>
+                <span class="score-badge ${scoreClass}">${scheme.match_score}% Fit</span>
+              </div>
+
+              <div class="grant-meta">
+                <span><strong>Max Funding:</strong> ${escapeHtml(scheme.max_grant_formatted)}</span>
+                <span><strong>Type:</strong> ${escapeHtml(scheme.funding_type || "Pure Grant")}</span>
+                <span><strong>DPIIT:</strong> ${scheme.dpiit_required ? "Required" : "Optional"}</span>
+              </div>
+
+              <p class="grant-summary">${escapeHtml(scheme.summary)}</p>
+
+              <div class="reasons-box">
+                <strong>Why It Fits:</strong>
+                <ul>${reasonsHtml}</ul>
+              </div>
+
+              ${warningsHtml}
+
+              <div class="grant-footer">
+                <button
+                  type="button"
+                  class="draft-scheme-btn"
+                  data-scheme-id="${escapeHtml(scheme.scheme_id)}"
+                  data-scheme-name="${escapeHtml(scheme.scheme_name)}"
+                >
+                  Generate Proposal for This Scheme
+                </button>
+                <a href="${escapeHtml(scheme.portal_url)}" target="_blank" rel="noopener noreferrer" class="portal-link">
+                  Official Portal &rarr;
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".draft-scheme-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          requestSchemeDraft(btn.dataset.schemeId, "");
+        });
+      });
+    }
+
+    async function requestSchemeDraft(schemeId, refinement) {
+      if (!currentProfile || !schemeId) return;
+      errorBanner.classList.add("hidden");
+      proposalLoading.classList.remove("hidden");
+      proposalContent.classList.add("dimmed");
+      highlightActiveCard(schemeId);
+
+      try {
+        const res = await fetch("/api/draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            profile: currentProfile,
+            scheme_id: schemeId,
+            refinement: refinement,
+            startup_description: currentDescription,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to generate scheme proposal.");
+        }
+
+        currentSchemeId = data.scheme_id;
+        currentSchemeName = data.scheme_name;
+        rawProposalMarkdown = data.proposal_draft || "";
+        const refineTag = refinement ? " (Refined)" : "";
+        proposalSchemeSubtitle.textContent = `Grounded on: ${currentSchemeName}${refineTag}`;
+        proposalContent.innerHTML = renderSimpleMarkdown(rawProposalMarkdown);
+      } catch (err) {
+        errorBanner.textContent = err.message;
+        errorBanner.classList.remove("hidden");
+      } finally {
+        proposalLoading.classList.add("hidden");
+        proposalContent.classList.remove("dimmed");
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBanner.classList.add("hidden");
+      errorBanner.textContent = "";
+
+      const startupDescription = descInput.value.trim();
+      const targetAmount = amountInput.value.trim();
+      const pdfFile = pitchDeckInput.files[0];
+
+      if (!startupDescription && !pdfFile) {
+        errorBanner.textContent = "Please enter a startup description or upload a PDF pitch deck.";
+        errorBanner.classList.remove("hidden");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      btnText.textContent = "Running Agent Pipeline...";
+      btnSpinner.classList.remove("hidden");
+      resetTraceRunning();
+
+      try {
+        let fetchOptions;
+        if (pdfFile) {
+          const fd = new FormData();
+          fd.append("startup_description", startupDescription);
+          fd.append("target_amount", targetAmount);
+          fd.append("pitch_deck", pdfFile);
+          fetchOptions = { method: "POST", body: fd };
+        } else {
+          fetchOptions = {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              startup_description: startupDescription,
+              target_amount: targetAmount,
+            }),
+          };
+        }
+
+        const res = await fetch("/api/analyze", fetchOptions);
+        const data = await res.json();
+        clearTimeout(traceTimer1);
+        clearTimeout(traceTimer2);
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to analyze startup.");
+        }
+
+        (data.agent_trace || []).forEach((stepInfo) => {
+          setStepState(
+            stepInfo.step,
+            "is-done",
+            `Done (${stepInfo.duration_ms} ms)`,
+            stepInfo.summary
+          );
+        });
+
+        currentProfile = data.extracted_profile || {};
+        currentDescription = startupDescription;
+        currentSchemeId = data.top_scheme_id || "";
+        currentSchemeName = data.top_scheme_name || "";
+
+        renderProfileChips(currentProfile);
+        renderComparisonMatrix(data.comparison_matrix || []);
+        renderGrantCards(data.top_schemes || []);
+
+        rawProposalMarkdown = data.proposal_draft || "";
+        proposalSchemeSubtitle.textContent = `Grounded on #1 Match: ${currentSchemeName}`;
+        proposalContent.innerHTML = renderSimpleMarkdown(rawProposalMarkdown);
+
+        resultsSection.classList.remove("hidden");
+      } catch (err) {
+        clearTimeout(traceTimer1);
+        clearTimeout(traceTimer2);
+        setStepState(1, "is-error", "Error", "Pipeline halted.");
+        setStepState(2, "is-error", "Halted", "");
+        setStepState(3, "is-error", "Halted", "");
+        errorBanner.textContent = err.message;
+        errorBanner.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        btnText.textContent = "Find Grants & Draft Proposal";
+        btnSpinner.classList.add("hidden");
+      }
+    });
+
+    // Refinement quick chips + custom input
+    document.querySelectorAll(".refine-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const instruction = chip.dataset.refine || "";
+        customRefineInput.value = instruction;
+        requestSchemeDraft(currentSchemeId, instruction);
+      });
+    });
+
+    applyRefineBtn.addEventListener("click", () => {
+      const instruction = customRefineInput.value.trim();
+      if (!instruction) return;
+      requestSchemeDraft(currentSchemeId, instruction);
+    });
+
+    copyProposalBtn.addEventListener("click", async () => {
+      if (!rawProposalMarkdown) return;
+      try {
+        await navigator.clipboard.writeText(rawProposalMarkdown);
+        copyProposalBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyProposalBtn.textContent = "Copy Proposal";
+        }, 2000);
+      } catch {
+        copyProposalBtn.textContent = "Copy Failed";
+      }
+    });
+
+    downloadProposalBtn.addEventListener("click", () => {
+      if (!rawProposalMarkdown) return;
+      const header = `# BharatGrant AI — Application Pack\n**Target Scheme:** ${currentSchemeName}\n\n---\n\n`;
+      const blob = new Blob([header + rawProposalMarkdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(currentSchemeId || "bharatgrant").toLowerCase()}-application-pack.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
