@@ -37,6 +37,10 @@ class ConfigurationError(Exception):
     """Raised when required IBM watsonx.ai credentials are missing or invalid."""
 
 
+class WatsonxServiceError(Exception):
+    """Raised when watsonx.ai returns a rate-limit, quota, or transient service error."""
+
+
 def is_demo_mode(force_demo: bool = False) -> bool:
     """Return True if forced or if IBM watsonx.ai credentials are missing/placeholder."""
     if force_demo:
@@ -93,15 +97,40 @@ def _chat_completion(
     max_tokens: int = 600,
     temperature: float = 0.2,
 ) -> str:
-    """Call IBM Granite via ModelInference.chat() to avoid deprecation warnings."""
-    model = _create_granite_model()
-    response = model.chat(
-        messages=messages,
-        params={
-            "max_tokens": max_tokens,
-            "temperature": temperature,
-        },
-    )
+    """Call IBM Granite via ModelInference.chat() to avoid deprecation warnings.
+
+    Raises WatsonxServiceError on rate-limit (429), quota exhaustion, or
+    transient service errors (5xx) so callers can fall back to offline mode.
+    """
+    try:
+        model = _create_granite_model()
+        response = model.chat(
+            messages=messages,
+            params={
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+            },
+        )
+    except Exception as exc:
+        exc_str = str(exc).lower()
+        # Catch 429, 503, quota, rate-limit, and generic HTTP/service errors
+        if any(
+            keyword in exc_str
+            for keyword in (
+                "429",
+                "503",
+                "rate limit",
+                "rate_limit",
+                "quota",
+                "too many requests",
+                "service unavailable",
+                "timeout",
+                "connection",
+            )
+        ):
+            raise WatsonxServiceError(str(exc)) from exc
+        raise
+
     choices = response.get("choices", []) if isinstance(response, dict) else []
     if not choices:
         return ""
@@ -310,14 +339,19 @@ Optional Target Amount Hint: "{target_amount}"
 
 JSON Output:"""
 
-    raw_response = _chat_completion(
-        messages=[
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": user_msg},
-        ],
-        max_tokens=300,
-        temperature=0.0,
-    )
+    try:
+        raw_response = _chat_completion(
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": user_msg},
+            ],
+            max_tokens=300,
+            temperature=0.0,
+        )
+    except WatsonxServiceError:
+        result = _offline_extract_profile(startup_description, target_amount)
+        result["_service_degraded"] = True
+        return result
     return _safe_parse_json(raw_response, target_amount_inr=target_inr)
 
 
@@ -943,14 +977,20 @@ Generate the response with these exact three sections in clean Markdown:
 (List each required document from the scheme record as a checklist item, and explicitly call out any missing prerequisites such as DPIIT registration, incubator endorsement, or state registration.)
 """
 
-    return _chat_completion(
-        messages=[
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": user_msg},
-        ],
-        max_tokens=950,
-        temperature=0.3,
-    )
+    try:
+        return _chat_completion(
+            messages=[
+                {"role": "system", "content": system_msg},
+                {"role": "user", "content": user_msg},
+            ],
+            max_tokens=950,
+            temperature=0.3,
+        )
+    except WatsonxServiceError:
+        # Callers that need to detect degradation should catch WatsonxServiceError
+        # themselves; for direct callers (e.g. /api/draft) we re-raise so the
+        # pipeline-level handler can set service_degraded.
+        raise
 
 
 def draft_for_specific_scheme(
@@ -1002,11 +1042,15 @@ def run_grant_finder_pipeline(
 ) -> dict[str, Any]:
     """Execute the full 3-step Agentic RAG pipeline and return trace, ratings, unlocks, and receipts."""
     use_demo = is_demo_mode(demo_mode)
+    service_degraded = False  # set to True if watsonx.ai rate-limits mid-pipeline
     trace: list[dict[str, Any]] = []
 
     # Step 1: Profile Extraction
     t0 = time.perf_counter()
     profile = extract_founder_profile(startup_description, target_amount, demo_mode=use_demo)
+    # _service_degraded is set when extract_founder_profile catches a WatsonxServiceError
+    if profile.pop("_service_degraded", False):
+        service_degraded = True
     t1 = time.perf_counter()
     trace.append(
         {
@@ -1046,9 +1090,17 @@ def run_grant_finder_pipeline(
 
     # Step 3: Proposal Synthesis & Citation Gate
     t4 = time.perf_counter()
-    proposal_draft = draft_grant_proposal(
-        startup_description, profile, top_scheme, demo_mode=use_demo
-    )
+    try:
+        proposal_draft = draft_grant_proposal(
+            startup_description, profile, top_scheme, demo_mode=use_demo
+        )
+    except WatsonxServiceError:
+        service_degraded = True
+        proposal_draft = _offline_draft_proposal(
+            startup_description=startup_description,
+            profile=profile,
+            scheme_record=top_scheme,
+        )
     citation_gate = verify_proposal_citations(proposal_draft, top_scheme)
     receipt = generate_decision_receipt(
         profile=profile,
@@ -1069,7 +1121,7 @@ def run_grant_finder_pipeline(
     )
 
     return {
-        "execution_mode": "demo" if use_demo else "live",
+        "execution_mode": "demo" if (use_demo or service_degraded) else "live",
         "extracted_profile": profile,
         "agent_trace": trace,
         "readiness_rating": readiness_rating,

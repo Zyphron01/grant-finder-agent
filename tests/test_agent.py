@@ -392,3 +392,37 @@ def test_offline_demo_mode_without_credentials(monkeypatch):
         draft_data = draft_res.get_json()
         assert draft_data["execution_mode"] == "demo"
         assert "Risk Mitigation" in draft_data["proposal_draft"]
+
+
+def test_watsonx_rate_limit_falls_back_to_demo(client, monkeypatch):
+    """When _chat_completion raises a 429/503 service error with valid credentials,
+    /api/analyze should return 200 OK in 'demo' execution_mode via offline fallback."""
+
+    def raise_rate_limit(messages, max_tokens=600, temperature=0.2):
+        raise agent_engine.WatsonxServiceError(
+            "HTTP 429 Too Many Requests: rate limit exceeded"
+        )
+
+    monkeypatch.setattr(agent_engine, "_chat_completion", raise_rate_limit)
+
+    res = client.post(
+        "/api/analyze",
+        json={
+            "startup_description": (
+                "DPIIT-registered defence drone startup in Delhi seeking iDEX funding."
+            ),
+            "target_amount": "1 Crore",
+        },
+    )
+    assert res.status_code == 200
+    data = res.get_json()
+    # Pipeline must degrade to offline demo, not propagate a 500
+    assert data["execution_mode"] == "demo"
+    # Offline extractor should correctly detect sector and stage from description
+    assert data["extracted_profile"]["sector"] == "Defence"
+    assert data["extracted_profile"]["stage"] == "Prototype"
+    # Full pipeline outputs must still be present
+    assert len(data["top_schemes"]) == 4
+    assert "readiness_rating" in data
+    assert "what_if_unlocks" in data
+    assert len(data["decision_receipt"]["sha256_checksum"]) == 64
